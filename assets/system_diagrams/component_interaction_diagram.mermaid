@@ -1,0 +1,70 @@
+graph LR
+    subgraph "Data Structures"
+        A[EngineState]
+        A --> A1[current_rpm: float]
+        A --> A2[torque_output: float]
+        A --> A3[throttle_position: float]
+        
+        B[TransmissionState]
+        B --> B1[current_gear: int]
+        B --> B2[gear_ratios: list]
+        B --> B3[output_rpm: float]
+        
+        C[VehicleState]
+        C --> C1[speed_mps: float]
+        C --> C2[acceleration: float]
+        C --> C3[distance: float]
+    end
+
+    subgraph "Component Interactions"
+        D[main.py] -->|Initialize| E[Engine Object]
+        D -->|Initialize| F[Transmission Object]
+        D -->|Initialize| G[Vehicle Object]
+        D -->|Initialize| H[Dashboard Object]
+        
+        E -->|reads| I[vehicle_config.py]
+        F -->|reads| I
+        G -->|reads| I
+        
+        D -->|Every Frame| J{Game Loop}
+        
+        J -->|1| K[Process Input]
+        K -->|update throttle| E
+        K -->|shift gear| F
+        
+        J -->|2| L[Update Physics]
+        L -->|calculate| E
+        E -->|torque| F
+        F -->|gear multiplied torque| G
+        G -->|calculate speed| G
+        G -->|feedback wheel_rpm| F
+        F -->|feedback to| E
+        
+        J -->|3| M[Render]
+        E -->|rpm data| H
+        G -->|speed data| H
+        F -->|gear data| H
+        H -->|draw| N[Screen]
+    end
+
+    subgraph "Key Methods"
+        O[Engine.update dt]
+        O --> O1[get_torque_at_rpm]
+        O --> O2[apply_throttle]
+        O --> O3[limit_rpm]
+        
+        P[Transmission.update]
+        P --> P1[get_current_ratio]
+        P --> P2[shift_up/down]
+        P --> P3[calculate_output]
+        
+        Q[Vehicle.update dt]
+        Q --> Q1[calculate_force]
+        Q --> Q2[apply_drag]
+        Q --> Q3[integrate_motion]
+    end
+
+    style E fill:#ff9999
+    style F fill:#99ccff
+    style G fill:#99ff99
+    style H fill:#ffcc99

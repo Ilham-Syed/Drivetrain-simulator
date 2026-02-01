@@ -1,0 +1,49 @@
+graph TD
+    subgraph "Physics Calculation Flow"
+        A[User Presses Throttle] -->|throttle_position 0-1| B[Engine]
+        
+        B -->|1. Look up torque from curve| C[Engine Torque @ RPM]
+        C -->|torque_engine = f rpm| D[Apply Throttle %]
+        D -->|effective_torque = torque_engine × throttle| E[Transmission Input]
+        
+        E -->|2. Multiply by gear ratio| F[Gear Multiplication]
+        F -->|torque_trans = effective_torque × gear_ratio| G[Final Drive]
+        
+        G -->|3. Multiply by final drive| H[Final Drive Multiplication]
+        H -->|torque_final = torque_trans × final_ratio| I[Wheel Torque]
+        
+        I -->|4. Convert to wheel force| J[Force Calculation]
+        J -->|force = torque_final / wheel_radius| K[Apply to Vehicle]
+        
+        K -->|5. Calculate acceleration| L[Newton's 2nd Law]
+        L -->|acceleration = force - drag / mass| M[Update Speed]
+        
+        M -->|6. Integrate acceleration| N[New Speed]
+        N -->|speed = speed + acceleration × dt| O[Calculate Wheel RPM]
+        
+        O -->|7. Back-calculate RPM| P[Wheel RPM Calculation]
+        P -->|wheel_rpm = speed × 60 / 2π × wheel_radius| Q[Through Gears]
+        
+        Q -->|8. Reverse through drivetrain| R[Engine RPM Update]
+        R -->|engine_rpm = wheel_rpm × final_ratio × gear_ratio| B
+    end
+
+    subgraph "Key Formulas"
+        S["Engine Torque = interpolate(RPM, torque_curve)"]
+        T["Wheel Force = Torque / Wheel_Radius"]
+        U["Acceleration = Force - Drag / Mass"]
+        V["Speed += Acceleration × dt"]
+        W["Engine RPM = Wheel_RPM × Gear × Final"]
+    end
+
+    subgraph "Constraints & Limits"
+        X[Rev Limiter] -->|Max RPM: 7000| B
+        Y[Shift Prevention] -->|Check target RPM| Q
+        Z[Minimum RPM] -->|Idle: 800 RPM| B
+        AA[Speed Limit] -->|Terminal velocity| N
+    end
+
+    style B fill:#ff9999
+    style I fill:#99ccff
+    style N fill:#99ff99
+    style R fill:#ffcc99

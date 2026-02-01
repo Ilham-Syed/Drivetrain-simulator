@@ -1,0 +1,72 @@
+graph TD
+    subgraph "User Input Layer"
+        A[Keyboard Input] -->|Throttle +/-| B[Input Handler]
+        A -->|Shift Up/Down| B
+        A -->|Clutch Optional| B
+    end
+
+    subgraph "Control Layer"
+        B --> C[Throttle Controller]
+        B --> D[Gear Shifter]
+        C -->|Throttle % 0-100| E[Engine]
+        D -->|Current Gear| F[Transmission]
+    end
+
+    subgraph "Physics Engine"
+        E[Engine] -->|Torque Nm| F[Transmission]
+        E -->|Current RPM| E
+        
+        F -->|Gear Ratio| G[Final Drive]
+        F -->|Output Torque| G
+        F -->|Output RPM| G
+        
+        G -->|Wheel Torque| H[Wheels]
+        G -->|Wheel RPM| H
+        
+        H -->|Force N| I[Vehicle Dynamics]
+        
+        I -->|Acceleration| J[Speed Calculator]
+        I -->|Drag Force| J
+        I -->|Mass| J
+        
+        J -->|Current Speed| K[Feedback Loop]
+        K -->|Wheel Speed| H
+        K -->|Calculate Engine RPM| E
+    end
+
+    subgraph "Data Models"
+        L[Vehicle Config]
+        L -->|Engine Torque Curve| E
+        L -->|Gear Ratios| F
+        L -->|Final Drive Ratio| G
+        L -->|Wheel Radius| H
+        L -->|Vehicle Mass| I
+        L -->|Drag Coefficient| I
+    end
+
+    subgraph "Rendering Layer"
+        M[Dashboard Manager]
+        E -->|RPM Value| N[Tachometer Gauge]
+        J -->|Speed Value| O[Speedometer Gauge]
+        D -->|Current Gear| P[Gear Display]
+        C -->|Throttle %| Q[Throttle Bar]
+        
+        N --> M
+        O --> M
+        P --> M
+        Q --> M
+        
+        M -->|Draw All| R[Pygame Display]
+    end
+
+    subgraph "Game Loop 60 FPS"
+        S[1. Handle Input] --> T[2. Update Physics]
+        T --> U[3. Render Dashboard]
+        U --> S
+    end
+
+    style E fill:#ff9999
+    style F fill:#99ccff
+    style I fill:#99ff99
+    style M fill:#ffcc99
+    style L fill:#e6e6ff

@@ -1,0 +1,115 @@
+classDiagram
+    class Engine {
+        -float current_rpm
+        -float idle_rpm
+        -float max_rpm
+        -dict torque_curve
+        -float throttle_position
+        +__init__(config)
+        +update(dt, wheel_rpm, gear_ratio)
+        +get_torque_at_rpm(rpm) float
+        +set_throttle(position)
+        +get_current_rpm() float
+        +apply_rev_limiter()
+    }
+
+    class Transmission {
+        -int current_gear
+        -list gear_ratios
+        -float final_drive_ratio
+        -float input_rpm
+        -float output_rpm
+        +__init__(config)
+        +shift_up() bool
+        +shift_down() bool
+        +get_current_ratio() float
+        +get_total_ratio() float
+        +calculate_output_rpm(engine_rpm) float
+        +can_shift_to(gear, engine_rpm) bool
+    }
+
+    class Vehicle {
+        -float speed_mps
+        -float mass_kg
+        -float wheel_radius
+        -float drag_coefficient
+        -float frontal_area
+        -float distance_traveled
+        +__init__(config)
+        +update(dt, wheel_torque)
+        +calculate_wheel_rpm() float
+        +apply_drag_force(speed) float
+        +get_speed_kmh() float
+        +reset()
+    }
+
+    class Dashboard {
+        -pygame.Surface screen
+        -dict colors
+        -Engine engine_ref
+        -Transmission trans_ref
+        -Vehicle vehicle_ref
+        +__init__(screen, engine, trans, vehicle)
+        +render()
+        +draw_tachometer(rpm, max_rpm)
+        +draw_speedometer(speed, max_speed)
+        +draw_gear_indicator(gear)
+        +draw_throttle_bar(throttle)
+    }
+
+    class InputHandler {
+        -dict key_states
+        -float throttle_input
+        +__init__()
+        +process_events() dict
+        +handle_keyboard(event)
+        +get_throttle() float
+        +get_shift_command() int
+    }
+
+    class VehicleConfig {
+        <<dataclass>>
+        +dict ENGINE_TORQUE_CURVE
+        +float IDLE_RPM
+        +float MAX_RPM
+        +list GEAR_RATIOS
+        +float FINAL_DRIVE_RATIO
+        +float WHEEL_RADIUS_M
+        +float VEHICLE_MASS_KG
+        +float DRAG_COEFFICIENT
+        +float FRONTAL_AREA_M2
+    }
+
+    class GameSimulator {
+        -Engine engine
+        -Transmission transmission
+        -Vehicle vehicle
+        -Dashboard dashboard
+        -InputHandler input_handler
+        -pygame.Clock clock
+        -bool running
+        +__init__()
+        +run()
+        +update_physics(dt)
+        +render()
+        +handle_input()
+    }
+
+    GameSimulator --> Engine
+    GameSimulator --> Transmission
+    GameSimulator --> Vehicle
+    GameSimulator --> Dashboard
+    GameSimulator --> InputHandler
+    
+    Engine --> VehicleConfig
+    Transmission --> VehicleConfig
+    Vehicle --> VehicleConfig
+    
+    Dashboard --> Engine
+    Dashboard --> Transmission
+    Dashboard --> Vehicle
+
+    note for Engine "Calculates torque based on RPM\nand throttle position"
+    note for Transmission "Manages gear ratios and\nshifting logic"
+    note for Vehicle "Integrates forces to\ncalculate speed"
+    note for Dashboard "Renders all UI elements"
